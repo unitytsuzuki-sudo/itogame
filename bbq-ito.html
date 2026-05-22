@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BBQ Ranking Talk — Ito Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fef6e4;
+    --bg-paper: #fffbf0;
+    --ink: #2a2a2a;
+    --ink-soft: #6b5d4f;
+    --accent: #e63946;
+    --accent-2: #f77f00;
+    --accent-3: #2a9d8f;
+    --accent-4: #264653;
+    --line: #2a2a2a;
+    --shadow: rgba(42, 42, 42, 0.15);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(247, 127, 0, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(42, 157, 143, 0.08) 0%, transparent 50%);
+    color: var(--ink);
+    font-family: "Zen Maru Gothic", sans-serif;
+    font-weight: 500;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+
+  /* ===== Header ===== */
+  .hero {
+    text-align: center;
+    padding: 16px 0 24px;
+    position: relative;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: "Bungee", sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: rotate(-2deg);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: "Bungee", sans-serif;
+    font-size: 38px;
+    line-height: 1;
+    margin: 0 0 8px;
+    color: var(--ink);
+    letter-spacing: -1px;
+  }
+  h1 .accent { color: var(--accent); }
+  .subtitle {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 4px;
+    line-height: 1.6;
+  }
+
+  /* ===== Card base ===== */
+  .card {
+    background: var(--bg-paper);
+    border: 2px solid var(--ink);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 5px 5px 0 var(--ink);
+    position: relative;
+  }
+  .card-title {
+    font-size: 12px;
+    font-family: "Bungee", sans-serif;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ===== Table selector ===== */
+  .table-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tbtn {
+    flex: 1 1 auto;
+    min-width: 56px;
+    padding: 10px 0;
+    border: 2px solid var(--ink);
+    background: #fff;
+    border-radius: 12px;
+    font-family: "Bungee", sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.1s;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .tbtn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .tbtn.active {
+    background: var(--accent-4);
+    color: #fff;
+  }
+
+  /* ===== Theme display ===== */
+  .theme-card {
+    background: linear-gradient(135deg, #fff5d7 0%, #ffe3b3 100%);
+    border: 2px solid var(--ink);
+    border-radius: 20px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    box-shadow: 5px 5px 0 var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  .theme-card::before {
+    content: "🔥";
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 80px;
+    opacity: 0.12;
+    transform: rotate(20deg);
+  }
+  .theme-label {
+    font-family: "Bungee", sans-serif;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .theme-text {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.4;
+    color: var(--ink);
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .theme-hint {
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.6);
+    padding: 10px 12px;
+    border-radius: 10px;
+    line-height: 1.6;
+    border-left: 3px solid var(--accent-2);
+  }
+
+  /* ===== Category chips ===== */
+  .cats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .chip {
+    padding: 7px 12px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .chip:active { transform: scale(0.95); }
+  .chip.active {
+    background: var(--accent-3);
+    color: #fff;
+  }
+
+  /* ===== Big button ===== */
+  .btn-big {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    font-family: "Bungee", sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s;
+  }
+  .btn-big:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+
+  /* ===== Players control ===== */
+  .players-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .players-label {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .num-num {
+    font-family: "Bungee", sans-serif;
+    color: var(--accent);
+    font-size: 22px;
+    margin: 0 4px;
+  }
+  .pm {
+    width: 40px; height: 40px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .pm:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+
+  /* ===== Number cards ===== */
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 500px) {
+    .num-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .num-card {
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 12px 8px;
+    aspect-ratio: 1 / 1.05;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 3px 3px 0 var(--ink);
+    cursor: pointer;
+    transition: transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .num-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .num-card.revealed {
+    background: linear-gradient(135deg, #ffd6a5 0%, #fdb874 100%);
+  }
+  .num-player {
+    font-family: "Bungee", sans-serif;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+  }
+  .num-display {
+    font-family: "Bungee", sans-serif;
+    font-size: 44px;
+    text-align: center;
+    color: var(--ink);
+    line-height: 1;
+    margin: 8px 0;
+  }
+  .num-card.revealed .num-display { color: var(--accent); }
+  .num-hint {
+    font-size: 10px;
+    text-align: center;
+    color: var(--ink-soft);
+    line-height: 1.3;
+  }
+
+  /* ===== Actions row ===== */
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-sub {
+    flex: 1 1 auto;
+    padding: 12px;
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .btn-sub:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .btn-sub.danger { background: var(--accent-4); color: #fff; }
+
+  /* ===== Reveal area ===== */
+  .reveal-box {
+    background: linear-gradient(135deg, #d4edda 0%, #a8d5b5 100%);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .reveal-title {
+    font-family: "Bungee", sans-serif;
+    font-size: 13px;
+    margin-bottom: 10px;
+    color: var(--accent-4);
+    letter-spacing: 1px;
+  }
+  .reveal-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .reveal-rank {
+    font-family: "Bungee", sans-serif;
+    color: var(--accent);
+    margin-right: 8px;
+  }
+  .reveal-num {
+    font-family: "Bungee", sans-serif;
+    color: var(--ink);
+    font-size: 18px;
+  }
+  .hidden-msg {
+    color: var(--ink-soft);
+    font-size: 12px;
+    text-align: center;
+    padding: 10px;
+    line-height: 1.6;
+  }
+
+  /* ===== Footer ===== */
+  .foot {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 11px;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="badge">BBQ PARTY GAME</div>
+    <h1>Ranking <span class="accent">Talk</span></h1>
+    <p class="subtitle">数字は本人だけ確認。お題で会話して、<br>全員で小さい順に並べてみよう。</p>
+  </div>
+
+  <!-- Table selector -->
+  <div class="card">
+    <div class="card-title">▼ TABLE 選択</div>
+    <div class="table-row" id="tableRow"></div>
+  </div>
+
+  <!-- Theme card -->
+  <div class="theme-card">
+    <div class="theme-label">▼ 今回のお題</div>
+    <div class="theme-text" id="themeText">—</div>
+    <div class="theme-hint">
+      数字が <b>小さい</b>=「微妙/弱い/安い」、<b>大きい</b>=「最高/強い/欲しい」として表現。<br>
+      <b>数字そのものは言わない</b>のがルール。
+    </div>
+  </div>
+
+  <!-- Category & shuffle -->
+  <div class="card">
+    <div class="card-title">▼ カテゴリー</div>
+    <div class="cats" id="catRow"></div>
+    <button class="btn-big" id="newTheme">🎲 お題を変える</button>
+  </div>
+
+  <!-- Players & numbers -->
+  <div class="card">
+    <div class="players-row">
+      <div class="players-label">プレイヤー <span class="num-num" id="playerCount">6</span>名</div>
+      <div style="display:flex;gap:6px;">
+        <button class="pm" onclick="changePlayers(-1)">−</button>
+        <button class="pm" onclick="changePlayers(1)">＋</button>
+      </div>
+    </div>
+    <div class="num-grid" id="numGrid"></div>
+    <div class="actions">
+      <button class="btn-sub" onclick="resetNumbers()">🔄 数字を配り直す</button>
+      <button class="btn-sub danger" id="revealBtn" onclick="toggleShowAll()">👀 答えを見る</button>
+    </div>
+
+    <div class="reveal-box" id="revealBox" style="display:none;">
+      <div class="reveal-title">★ 答え合わせ(小さい順)</div>
+      <div id="revealList"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    ※ 進行役のみ最後に「答えを見る」を押してください<br>
+    BBQ 2026 / Yamashita Group
+  </div>
+
+</div>
+
+<script>
+const THEMES = {
+  all: [
+    "お弁当に入っていたら嬉しいおかず","好きなくだもの","コンビニでつい買うもの","アイスの好きな味","駄菓子で嬉しいもの",
+    "給食で人気だったメニュー","朝ごはんで嬉しいもの","ラーメンの好きな具","カレーのトッピング","おにぎりの具",
+    "ファミレスで頼みがちなもの","焼肉で最初に食べたいもの","BBQで焼きたい食材","BBQでありがたい人","BBQで嬉しい差し入れ",
+    "BBQであると盛り上がるもの","夏にやりたい遊び","アウトドアであると便利なもの","テンションが上がる飲み物","夏祭りで買いたいもの",
+    "海に持っていきたいもの","旅行先で食べたいもの","プレゼントでもらったら嬉しいもの","友達にされたら嬉しいサプライズ","人生で一度は行きたい場所",
+    "将来住んでみたい場所","旅行で泊まりたい宿","急に休みが取れたらやりたいこと","大人になってから買ってよかったもの","家にあったらテンションが上がる設備",
+    "モテそうな趣味","デートで出てきたら嬉しい料理","一緒に旅行したい人の特徴","疲れた日にされると嬉しいこと","朝起きて一番うれしいこと",
+    "飲み会で盛り上がる話題","この人すごいと思う瞬間","一緒に仕事したい人の特徴","上司に言われたら嬉しい一言","会社に欲しい福利厚生",
+    "仕事でテンションが上がる瞬間","お金を払ってでも時短したいこと","地味だけどありがたいサービス","人生の満足度を上げるもの","もし100万円もらったら使いたいこと",
+    "今後伸びそうなビジネス","1日だけなれるならなりたい職業","無人島に持っていきたいもの","超能力を1つ持てるなら欲しい力","生まれ変わるならなりたいもの"
+  ],
+  easy: [
+    "お弁当に入っていたら嬉しいおかず","好きなくだもの","好きなお菓子","好きなジュース","コンビニでつい買うもの",
+    "アイスの好きな味","駄菓子で嬉しいもの","給食で人気だったメニュー","朝ごはんで嬉しいもの","ラーメンの好きな具",
+    "カレーのトッピング","おにぎりの具","ファミレスで頼みがちなもの","焼肉で最初に食べたいもの","寿司で好きなネタ",
+    "鍋に入れたい具材","パン屋で買いたいパン","ケーキ屋で選びたいケーキ","動物園で見たい動物","水族館で見たい生き物",
+    "家にあったら嬉しい家電","休日にしたいこと","もらって嬉しい文房具","子どもの頃好きだった遊び","学校行事で楽しみだったもの",
+    "スーパーでつい買うもの","夜食で食べたいもの","お祭りの屋台で買いたいもの","冬に食べたいもの","夏に食べたいもの"
+  ],
+  bbq: [
+    "BBQで焼きたい食材","BBQでありがたい人","BBQで嬉しい差し入れ","BBQであると盛り上がるもの","BBQの締めに食べたいもの",
+    "BBQで飲みたい飲み物","外で食べると美味しいもの","夏にやりたい遊び","アウトドアであると便利なもの","キャンプに持っていきたいもの",
+    "海に持っていきたいもの","花火大会で嬉しいもの","BBQで任せたい役割","BBQで流したい曲","BBQで一番テンションが上がる瞬間",
+    "BBQで困ること","BBQで盛り上がる話題","外遊びでやりたいこと","BBQで人気者になれそうな行動","差し入れでもらうと嬉しいもの"
+  ],
+  adult: [
+    "欲しい車","住んでみたい街","行ってみたい海外","泊まってみたいホテル","買ってみたい時計",
+    "理想の別荘","100万円の使い道","1億円あったらやりたいこと","人生で優先したいもの","自分へのご褒美",
+    "お金を払ってでも時短したいこと","高級レストランで食べたいもの","一度は経験してみたいこと","将来持ちたい趣味","大人になって良さがわかったもの"
+  ],
+  work: [
+    "理想の上司","一緒に働きたい人","会社に欲しい福利厚生","仕事でテンションが上がる瞬間","褒められて嬉しい言葉",
+    "チームで大事なこと","出張で嬉しいこと","会議でありがたい人","新入社員にあったら嬉しい力","営業で大事だと思うこと",
+    "信頼できる人の特徴","この人仕事できるなと思う瞬間","社長になったら最初にやりたいこと","新規事業で大事そうなこと","一緒にプロジェクトをやりたい人"
+  ],
+  chaos: [
+    "無人島に持っていきたいもの","ゾンビ世界で役立ちそうなもの","超能力を1つ持てるなら欲しい力","生まれ変わるならなりたいもの","1日だけなれるならなりたい職業",
+    "世界征服するなら最初にやること","宇宙旅行に持っていきたいもの","魔法が使えたらやりたいこと","未来に残したい日本文化","ドラえもんの道具で欲しいもの",
+    "宝くじが当たったら最初にすること","急に有名人になったらやりたいこと","タイムマシンで行きたい時代","一生無料なら嬉しいもの","動物と話せるなら話したい相手"
+  ]
+};
+
+const CATS = [
+  { key: "all",   label: "全体" },
+  { key: "easy",  label: "かんたん" },
+  { key: "bbq",   label: "BBQ" },
+  { key: "adult", label: "大人" },
+  { key: "work",  label: "仕事" },
+  { key: "chaos", label: "カオス" }
+];
+
+// state
+let state = {
+  table: 1,
+  category: "all",
+  players: 6,
+  themeIndex: 0,
+  numbers: [],
+  revealed: [],
+  showAll: false
+};
+
+// utils
+function rand(n) { return Math.floor(Math.random() * n); }
+function makeNumbers(count) {
+  const set = new Set();
+  while (set.size < count) set.add(rand(100) + 1);
+  return Array.from(set);
+}
+function randomThemeIndex(cat) {
+  return rand(THEMES[cat].length);
+}
+
+// renderers
+function renderTable() {
+  const row = document.getElementById("tableRow");
+  row.innerHTML = "";
+  for (let i = 1; i <= 8; i++) {
+    const b = document.createElement("button");
+    b.className = "tbtn" + (state.table === i ? " active" : "");
+    b.textContent = i;
+    b.onclick = () => changeTable(i);
+    row.appendChild(b);
+  }
+}
+function renderCats() {
+  const row = document.getElementById("catRow");
+  row.innerHTML = "";
+  CATS.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.category === c.key ? " active" : "");
+    b.textContent = c.label;
+    b.onclick = () => changeCategory(c.key);
+    row.appendChild(b);
+  });
+}
+function renderTheme() {
+  document.getElementById("themeText").textContent = THEMES[state.category][state.themeIndex];
+}
+function renderNumbers() {
+  document.getElementById("playerCount").textContent = state.players;
+  const grid = document.getElementById("numGrid");
+  grid.innerHTML = "";
+  state.numbers.forEach((num, i) => {
+    const card = document.createElement("button");
+    const isOpen = state.revealed[i] || state.showAll;
+    card.className = "num-card" + (isOpen ? " revealed" : "");
+    card.innerHTML = `
+      <div class="num-player">PLAYER ${i + 1}</div>
+      <div class="num-display">${isOpen ? num : "?"}</div>
+      <div class="num-hint">${state.showAll ? "公開中" : (state.revealed[i] ? "もう一度で隠す" : "本人だけ押す")}</div>
+    `;
+    card.onclick = () => toggleReveal(i);
+    grid.appendChild(card);
+  });
+}
+function renderReveal() {
+  const box = document.getElementById("revealBox");
+  const list = document.getElementById("revealList");
+  const btn = document.getElementById("revealBtn");
+  if (state.showAll) {
+    box.style.display = "block";
+    btn.textContent = "🙈 答えを隠す";
+    const sorted = state.numbers
+      .map((n, i) => ({ p: i + 1, n: n }))
+      .sort((a, b) => a.n - b.n);
+    list.innerHTML = sorted.map((it, i) => `
+      <div class="reveal-row">
+        <span><span class="reveal-rank">${i + 1}位</span> Player ${it.p}</span>
+        <span class="reveal-num">${it.n}</span>
+      </div>
+    `).join("");
+  } else {
+    box.style.display = "none";
+    btn.textContent = "👀 答えを見る";
+  }
+}
+function renderAll() {
+  renderTable();
+  renderCats();
+  renderTheme();
+  renderNumbers();
+  renderReveal();
+}
+
+// actions
+function toggleReveal(i) {
+  if (state.showAll) return;
+  state.revealed[i] = !state.revealed[i];
+  renderNumbers();
+}
+function toggleShowAll() {
+  state.showAll = !state.showAll;
+  renderNumbers();
+  renderReveal();
+}
+function resetNumbers(count) {
+  const n = count || state.players;
+  state.numbers = makeNumbers(n);
+  state.revealed = new Array(n).fill(false);
+  state.showAll = false;
+  renderNumbers();
+  renderReveal();
+}
+function newTheme() {
+  const themes = THEMES[state.category];
+  let next = randomThemeIndex(state.category);
+  if (themes.length > 1) {
+    while (next === state.themeIndex) next = randomThemeIndex(state.category);
+  }
+  state.themeIndex = next;
+  resetNumbers(state.players);
+  renderTheme();
+}
+function changeCategory(key) {
+  state.category = key;
+  state.themeIndex = randomThemeIndex(key);
+  resetNumbers(state.players);
+  renderCats();
+  renderTheme();
+}
+function changePlayers(delta) {
+  const next = Math.max(3, Math.min(10, state.players + delta));
+  if (next === state.players) return;
+  state.players = next;
+  resetNumbers(next);
+}
+function changeTable(t) {
+  state.table = t;
+  state.category = "all";
+  state.themeIndex = randomThemeIndex("all");
+  state.players = 6;
+  resetNumbers(6);
+  renderAll();
+}
+
+// init
+state.themeIndex = randomThemeIndex("all");
+state.numbers = makeNumbers(6);
+state.revealed = new Array(6).fill(false);
+document.getElementById("newTheme").onclick = newTheme;
+renderAll();
+</script>
+</body>
+</html>
