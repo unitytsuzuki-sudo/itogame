@@ -308,6 +308,63 @@
   .btn-sub:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
   .btn-sub.danger { background: var(--accent-4); color: #fff; }
 
+  /* ===== Order direction selector ===== */
+  .order-block {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px dashed rgba(42, 42, 42, 0.2);
+    position: relative;
+    z-index: 1;
+  }
+  .order-label {
+    font-family: "Bungee", sans-serif;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .order-row {
+    display: flex;
+    gap: 10px;
+  }
+  .order-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 8px;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.1s, background 0.15s;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .order-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .order-btn.active {
+    background: var(--accent-3);
+    color: #fff;
+  }
+  .order-arrow {
+    font-family: "Bungee", sans-serif;
+    font-size: 24px;
+    line-height: 1;
+  }
+  .order-text {
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    line-height: 1.2;
+  }
+  .order-text small {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
   /* ===== Reveal area ===== */
   .reveal-box {
     background: linear-gradient(135deg, #d4edda 0%, #a8d5b5 100%);
@@ -368,7 +425,7 @@
   <div class="hero">
     <div class="badge">BBQ PARTY GAME</div>
     <h1>Ranking <span class="accent">Talk</span></h1>
-    <p class="subtitle">数字は本人だけ確認。お題で会話して、<br>全員で小さい順に並べてみよう。</p>
+    <p class="subtitle">数字は本人だけ確認。お題で会話して、<br>並べる順番を全員で決めてからクリアを目指そう。</p>
   </div>
 
   <!-- Table selector -->
@@ -382,8 +439,23 @@
     <div class="theme-label">▼ 今回のお題</div>
     <div class="theme-text" id="themeText">—</div>
     <div class="theme-hint">
-      数字が <b>小さい</b>=「微妙/弱い/安い」、<b>大きい</b>=「最高/強い/欲しい」として表現。<br>
+      お題に合わせて、自分の数字の大きさを言葉で表現。<br>
       <b>数字そのものは言わない</b>のがルール。
+    </div>
+
+    <!-- 順番方向の選択 -->
+    <div class="order-block">
+      <div class="order-label">▼ 並べる順番(テーブルで合意)</div>
+      <div class="order-row">
+        <button class="order-btn active" id="orderAsc" onclick="setOrder('asc')">
+          <span class="order-arrow">↑</span>
+          <span class="order-text">小さい順<br><small>(弱い→強い)</small></span>
+        </button>
+        <button class="order-btn" id="orderDesc" onclick="setOrder('desc')">
+          <span class="order-arrow">↓</span>
+          <span class="order-text">大きい順<br><small>(強い→弱い)</small></span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -410,7 +482,7 @@
     </div>
 
     <div class="reveal-box" id="revealBox" style="display:none;">
-      <div class="reveal-title">★ 答え合わせ(小さい順)</div>
+      <div class="reveal-title" id="revealTitle">★ 答え合わせ(小さい順 ↑)</div>
       <div id="revealList"></div>
     </div>
   </div>
@@ -484,7 +556,8 @@ let state = {
   themeIndex: 0,
   numbers: [],
   revealed: [],
-  showAll: false
+  showAll: false,
+  order: "asc"  // "asc" = 小さい順, "desc" = 大きい順
 };
 
 // utils
@@ -545,12 +618,19 @@ function renderReveal() {
   const box = document.getElementById("revealBox");
   const list = document.getElementById("revealList");
   const btn = document.getElementById("revealBtn");
+  const titleEl = document.getElementById("revealTitle");
   if (state.showAll) {
     box.style.display = "block";
     btn.textContent = "🙈 答えを隠す";
+    const isAsc = state.order === "asc";
+    if (titleEl) {
+      titleEl.textContent = isAsc
+        ? "★ 答え合わせ(小さい順 ↑)"
+        : "★ 答え合わせ(大きい順 ↓)";
+    }
     const sorted = state.numbers
       .map((n, i) => ({ p: i + 1, n: n }))
-      .sort((a, b) => a.n - b.n);
+      .sort((a, b) => isAsc ? a.n - b.n : b.n - a.n);
     list.innerHTML = sorted.map((it, i) => `
       <div class="reveal-row">
         <span><span class="reveal-rank">${i + 1}位</span> Player ${it.p}</span>
@@ -562,11 +642,24 @@ function renderReveal() {
     btn.textContent = "👀 答えを見る";
   }
 }
+function renderOrder() {
+  const asc = document.getElementById("orderAsc");
+  const desc = document.getElementById("orderDesc");
+  if (!asc || !desc) return;
+  asc.classList.toggle("active", state.order === "asc");
+  desc.classList.toggle("active", state.order === "desc");
+}
+function setOrder(dir) {
+  state.order = dir;
+  renderOrder();
+  renderReveal();
+}
 function renderAll() {
   renderTable();
   renderCats();
   renderTheme();
   renderNumbers();
+  renderOrder();
   renderReveal();
 }
 
@@ -617,6 +710,7 @@ function changeTable(t) {
   state.category = "all";
   state.themeIndex = randomThemeIndex("all");
   state.players = 6;
+  state.order = "asc";
   resetNumbers(6);
   renderAll();
 }
